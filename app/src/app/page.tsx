@@ -220,7 +220,7 @@ export default async function MarketplacePage() {
               animationDelay: "1080ms",
             }}
           >
-            queryable execution receipts for ai teams
+            the agent marketplace, cloud and local
           </p>
 
           {/* Subtitle */}
@@ -235,12 +235,13 @@ export default async function MarketplacePage() {
               animationDelay: "1220ms",
             }}
           >
-            Give a team a goal and its orchestrator decomposes, classifies, and
-            routes each subtask to the cheapest model that can still do it
-            well — <span className="kw kw-haiku">haiku</span>,{" "}
+            Give a team a goal and its orchestrator splits it, then sends each
+            subtask to the cheapest agent that can still do it well: a cloud
+            model (<span className="kw kw-haiku">haiku</span>,{" "}
             <span className="kw kw-sonnet">sonnet</span> or{" "}
-            <span className="kw kw-opus">opus</span>. You only pay for the
-            thinking the job actually needed.
+            <span className="kw kw-opus">opus</span>) or a local model running
+            on a phone, laptop or workstation. Every run is stored on Arkiv as
+            receipts anyone can query.
           </p>
 
           {/* CTAs */}

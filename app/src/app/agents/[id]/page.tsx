@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TierBadge } from "@/components/TierBadge";
+import { isLocal, localLabel } from "@/lib/local";
 import { ensureSeeded } from "@/lib/seed";
 import { getAgent } from "@/lib/store";
 import { MODEL_RATES, taskPriceEth, ethToUsdc } from "@/lib/pricing";
@@ -113,8 +114,15 @@ export default async function AgentDetail({ params }: { params: Promise<{ id: st
           <div style={{ fontSize: "0.875rem", color: "var(--text-muted)", fontFamily: "JetBrains Mono, monospace" }}>
             {agent.handle}
           </div>
+          <div style={{ fontSize: "0.875rem", color: "var(--text)" }}>
+            {isLocal(agent) ? `Local agent, runs ${localLabel(agent)}` : "Cloud agent, runs on hosted Claude models"}
+          </div>
         </div>
-        <TierBadge tier={agent.default_tier} size="md" />
+        <TierBadge
+          tier={agent.default_tier}
+          size="md"
+          label={isLocal(agent) ? agent.default_tier : undefined}
+        />
       </header>
 
       {/* Description */}
@@ -173,7 +181,7 @@ export default async function AgentDetail({ params }: { params: Promise<{ id: st
             const avg   = agent.metrics.avg_tokens_per_task[tier];
             if (!avg) return null;
             const model = tier === "simple" ? "haiku" : tier === "moderate" ? "sonnet" : "opus";
-            const price = taskPriceEth(model, avg, agent.quality);
+            const price = taskPriceEth(model, avg, agent.quality, agent.runtime ?? "cloud");
             const tc    = TIER_COLOR[tier];
             const tbg   = TIER_BG[tier];
             return (
@@ -182,7 +190,7 @@ export default async function AgentDetail({ params }: { params: Promise<{ id: st
                 className="card"
                 style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "10px", borderTop: `2.5px solid ${tc}` }}
               >
-                <TierBadge tier={tier} />
+                <TierBadge tier={tier} label={isLocal(agent) ? tier : undefined} />
                 <div>
                   <div style={{ fontSize: "0.625rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)", marginBottom: "4px" }}>
                     Avg tokens

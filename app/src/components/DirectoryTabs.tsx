@@ -4,8 +4,16 @@ import { useState } from "react";
 import type { Team, Agent } from "@/lib/types";
 import { TeamCard } from "./TeamCard";
 import { AgentCard } from "./AgentCard";
+import { isLocal } from "@/lib/local";
 
 type TabId = "teams" | "agents";
+type RuntimeFilter = "all" | "cloud" | "local";
+
+const RUNTIME_FILTERS: { id: RuntimeFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "cloud", label: "Cloud" },
+  { id: "local", label: "Local" },
+];
 
 const TABS: { id: TabId; kicker: string; label: string; blurb: string }[] = [
   {
@@ -18,7 +26,7 @@ const TABS: { id: TabId; kicker: string; label: string; blurb: string }[] = [
     id: "agents",
     kicker: "02",
     label: "agents",
-    blurb: "The supply layer — specialists assembled into teams.",
+    blurb: "The supply layer: cloud agents on hosted Claude models, and local agents running open models on phones, laptops and workstations.",
   },
 ];
 
@@ -30,8 +38,19 @@ export function DirectoryTabs({
   agents: Agent[];
 }) {
   const [active, setActive] = useState<TabId>("teams");
+  const [runtime, setRuntime] = useState<RuntimeFilter>("all");
   const activeTab = TABS.find((t) => t.id === active)!;
-  const count = active === "teams" ? teams.length : agents.length;
+  const localCount = agents.filter(isLocal).length;
+  const runtimeCount: Record<RuntimeFilter, number> = {
+    all: agents.length,
+    cloud: agents.length - localCount,
+    local: localCount,
+  };
+  const shownAgents =
+    runtime === "all"
+      ? agents
+      : agents.filter((a) => (runtime === "local" ? isLocal(a) : !isLocal(a)));
+  const count = active === "teams" ? teams.length : shownAgents.length;
 
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -141,11 +160,43 @@ export function DirectoryTabs({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {agents.map((a) => (
-            <AgentCard key={a.id} agent={a} />
-          ))}
-        </div>
+        <>
+          <div role="group" aria-label="Where agents run" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {RUNTIME_FILTERS.map((f) => {
+              const on = f.id === runtime;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setRuntime(f.id)}
+                  className="pill-neo"
+                  style={{
+                    cursor: "pointer",
+                    fontSize: "0.75rem",
+                    padding: "6px 14px",
+                    letterSpacing: "0.08em",
+                    background: on ? "var(--ink)" : "var(--cream-2)",
+                    color: on ? "var(--cream)" : "var(--ink)",
+                  }}
+                >
+                  {f.label} · {runtimeCount[f.id]}
+                </button>
+              );
+            })}
+            <a
+              href="/devices"
+              style={{ alignSelf: "center", marginLeft: "4px", fontSize: "0.75rem", color: "var(--ink)", fontWeight: 600 }}
+            >
+              Run a local agent on your device
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {shownAgents.map((a) => (
+              <AgentCard key={a.id} agent={a} />
+            ))}
+          </div>
+        </>
       )}
 
       {/* Footer strip */}

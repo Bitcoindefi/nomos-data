@@ -27,4 +27,8 @@ describe("pricing", () => {
   it("converts ETH to USD with a configurable rate", () => {
     expect(ethToUsd(0.0012, 3200)).toBe(3.84);
   });
+
+  it("charges the device rate for a local subtask", () => {
+    expect(taskPriceEth("haiku", 1000, 0, "local")).toBeLessThan(taskPriceEth("haiku", 1000, 0));
+  });
 });

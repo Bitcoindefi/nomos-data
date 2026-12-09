@@ -10,6 +10,10 @@
  */
 export type Tier = "simple" | "moderate" | "complex";
 export type ModelId = "haiku" | "sonnet" | "opus";
+/** Where an agent runs: a hosted Claude model, or an open model on a device. */
+export type AgentRuntime = "cloud" | "local";
+/** Smallest device that can host a local agent. Phones take simple work only. */
+export type DeviceClass = "phone" | "laptop" | "workstation";
 export type ArkivEntityType =
   | "job"
   | "subtask"
@@ -43,6 +47,12 @@ export interface Agent {
   maintainer_email?: string;
   wallet_eth?: string;
   team_ready?: boolean;
+  /** Defaults to "cloud" when missing. */
+  runtime?: AgentRuntime;
+  /** Local agents only: the smallest device that can run it. */
+  device_class?: DeviceClass;
+  /** Local agents only: the open model it runs, e.g. "Llama 3.2 1B". */
+  local_model?: string;
 }
 
 export interface AgentRegistrationInput {
@@ -70,6 +80,8 @@ export interface SubTask {
   tier: Tier;
   model: ModelId;
   agent_id: string;
+  /** "local" when the assigned agent runs on a device instead of a hosted model. */
+  runtime?: AgentRuntime;
   status: "pending" | "classifying" | "routed" | "working" | "done" | "error";
   actual_tokens: number;
   cost_eth: number;
@@ -151,7 +163,7 @@ export type OrchestrationEvent =
   | { type: "run_created"; run: OrchestrationRun }
   | { type: "decomposed"; subtasks: SubTask[] }
   | { type: "classified"; subtask_id: string; classification: Classification; model: ModelId }
-  | { type: "agent_assigned"; subtask_id: string; agent_id: string }
+  | { type: "agent_assigned"; subtask_id: string; agent_id: string; runtime?: AgentRuntime }
   | { type: "task_started"; subtask_id: string }
   | { type: "task_completed"; subtask_id: string; actual_tokens: number; cost_eth: number; output: string }
   | { type: "task_failed"; subtask_id: string; error: string }

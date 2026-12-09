@@ -1,3 +1,4 @@
+import { isLocal, localLabel } from "@/lib/local";
 import { TierBadge } from "./TierBadge";
 import { TaskOutputViewer } from "./TaskOutputViewer";
 import { ethToUsdc } from "@/lib/pricing";
@@ -39,6 +40,9 @@ export function TaskRow({ task, agent }: { task: SubTask; agent?: Agent }) {
           {agent && (
             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "3px" }}>
               → {agent.handle}
+              {isLocal(agent) && (
+                <span style={{ marginLeft: "6px", color: "var(--text-dim)" }}>· {localLabel(agent)}</span>
+              )}
             </div>
           )}
         </div>
@@ -46,7 +50,11 @@ export function TaskRow({ task, agent }: { task: SubTask; agent?: Agent }) {
         {/* Tier badge */}
         <div style={{ flexShrink: 0, width: "72px", display: "flex", justifyContent: "flex-end" }}>
           {task.status !== "pending" && task.status !== "classifying" ? (
-            <TierBadge model={task.model} animated={task.status === "done"} />
+            <TierBadge
+              model={task.model}
+              animated={task.status === "done"}
+              label={task.runtime === "local" ? "Local" : undefined}
+            />
           ) : (
             <span style={{ fontSize: "0.6875rem", color: "var(--text-muted)", fontFamily: "monospace" }}>—</span>
           )}

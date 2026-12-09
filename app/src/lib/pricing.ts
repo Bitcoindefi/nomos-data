@@ -11,6 +11,17 @@
  */
 import type { ModelId, Tier, SubTask } from "./types";
 
+/**
+ * Per-token ETH paid to the owner of the device that ran a local agent.
+ * Set well under haiku: the device pays for its own power, no API bill.
+ */
+export const LOCAL_RATE = 0.000_000_000_2;
+
+/** Rate actually charged for a subtask, local or cloud. */
+export function subtaskRate(task: Pick<SubTask, "model" | "runtime">): number {
+  return task.runtime === "local" ? LOCAL_RATE : MODEL_RATES[task.model];
+}
+
 // Per-token ETH rates calibrated to match real Anthropic API pricing at ETH_PRICE_USD.
 // Haiku ~$0.0000008/tok, Sonnet ~$0.000003/tok, Opus ~$0.000015/tok (input blended).
 export const MODEL_RATES: Record<ModelId, number> = {
@@ -40,8 +51,10 @@ export function taskPriceEth(
   model: ModelId,
   actualTokens: number,
   agentQuality: number,
+  runtime: "cloud" | "local" = "cloud",
 ): number {
-  const compute = MODEL_RATES[model] * actualTokens;
+  const rate = runtime === "local" ? LOCAL_RATE : MODEL_RATES[model];
+  const compute = rate * actualTokens;
   const margin = compute * (0.1 + agentQuality * 0.4);
   return Number((compute + margin).toFixed(8));
 }
@@ -52,7 +65,7 @@ export function computeSavings(subtasks: SubTask[]) {
     0,
   );
   const actual = subtasks.reduce(
-    (s, t) => s + t.actual_tokens * MODEL_RATES[t.model],
+    (s, t) => s + t.actual_tokens * subtaskRate(t),
     0,
   );
   const saved = naive - actual;

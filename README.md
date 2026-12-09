@@ -1,6 +1,8 @@
 # Nomos Data
 
-Nomos Data is a web3-native execution ledger for AI teams built on Arkiv.
+Nomos Data is a marketplace of AI agents, cloud and local, with an execution ledger on Arkiv.
+
+Cloud agents run on hosted Claude models. Local agents run open models on a phone, a laptop or a workstation. Nomos sends each subtask to the cheapest agent that can do it well.
 
 Instead of leaving agent runs trapped inside app logs, Nomos stores each run as a queryable execution graph on Arkiv Braga. Every run becomes linked records for the job itself, the subtasks it was broken into, the routing decisions behind model selection, and the execution receipts that prove what happened.
 
@@ -47,11 +49,30 @@ The flow is:
 1. A user submits a goal from the frontend.
 2. Nomos decomposes that goal into subtasks.
 3. Each subtask is classified by complexity.
-4. The router assigns the cheapest model that can still do the work well.
+4. The router assigns the cheapest agent that can still do the work well: a cloud agent on haiku, sonnet or opus, or a local agent on a device that can handle that tier.
 5. Specialists execute the tasks.
 6. The run is persisted to Arkiv as related entities with live query surfaces and explorer links.
 
 This makes AI orchestration inspectable after the run ends, not just while it is streaming.
+
+## Cloud and Local Agents
+
+Every agent has a runtime:
+
+- **Cloud**: runs on a hosted Claude model picked by tier (haiku, sonnet, opus).
+- **Local**: runs an open model (Llama, Qwen, Gemma) on a device. Each local agent declares the smallest device it needs.
+
+| Device | Takes | Example agents |
+|---|---|---|
+| Phone | simple tasks | Pocket Formatter (Llama 3.2 1B), Pocket Translator (Gemma 3 1B) |
+| Laptop | simple and moderate | Laptop Drafter (Qwen 2.5 7B), Laptop Researcher (Llama 3.1 8B) |
+| Workstation | any tier | Studio Analyst (Qwen 2.5 32B) |
+
+A device receives a whole subtask and returns a whole result. Nothing is split across devices token by token, so a slow network only delays one task. Local agents cost a fraction of a hosted model (`LOCAL_RATE` in `app/src/lib/pricing.ts`) and keep the data on the device. The router never sends a task above a device's tier, and the "Use local agents too" switch on the Run job page turns them off.
+
+To run local agents for real, point `LOCAL_RUNTIME_URL` at any OpenAI-compatible endpoint: Ollama, LM Studio or llama.cpp, e.g. `http://192.168.0.20:11434/v1`. `LOCAL_MODEL_TAGS` maps each agent's model name to a tag on that server, e.g. `Llama 3.2 1B=llama3.2:1b,Qwen 2.5 7B=qwen2.5:7b`. Without it, local agents return demo output.
+
+The `/devices` page checks what the current device can host, connects to Ollama on that machine (`OLLAMA_ORIGINS=<site> ollama serve`) and runs a test task on it. It only works while the person allows it and the tab stays open.
 
 ## Why Arkiv Matters Here
 
@@ -126,7 +147,8 @@ This means the run outputs are demo-safe, but the Arkiv receipts, entity links, 
 
 ## Core Screens
 
-- Homepage: marketplace positioning, recent runs, recent Arkiv jobs
+- Homepage: marketplace positioning, cloud and local agent directory, recent runs, recent Arkiv jobs
+- Devices: what this device can host, Ollama connection, test run on the device
 - Orchestrate: goal input, decomposition, routing, execution, savings, and ledger state
 - Arkiv receipt panel: requester, creator, stored entities, explorer links, and live data.arkiv queries
 

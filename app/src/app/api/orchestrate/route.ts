@@ -10,6 +10,7 @@ import { ApiError, jsonError, optionalTrimmedString, parseJsonBody, requireTrimm
 import type { OrchestrationEvent, OrchestrationRun, SubTask, Agent } from "@/lib/types";
 import { isArkivWriteEnabled, persistRunToArkiv } from "@/lib/arkiv";
 import { v4 as uuid } from "uuid";
+import { runtimeOf } from "@/lib/local";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   let teamId: string | undefined;
   let teamName: string | undefined;
   let requesterWallet: string | null = null;
+  let includeLocal = true;
   let agentPool: Agent[];
 
   try {
@@ -31,7 +33,9 @@ export async function POST(req: Request) {
       goal?: string;
       team_id?: string;
       requester_wallet?: string;
+      include_local?: boolean;
     }>(req);
+    includeLocal = body.include_local !== false;
     goal = requireTrimmedString(body.goal, "goal", { maxLength: 5000 });
     teamId = optionalTrimmedString(body.team_id, "team_id", { maxLength: 200 });
     requesterWallet =
@@ -114,9 +118,17 @@ export async function POST(req: Request) {
             model: st.model,
           });
 
-          const agent = selectAgent(agentPool, st.tier, decomposed[i].skill_hint);
+          const agent = selectAgent(agentPool, st.tier, decomposed[i].skill_hint, {
+            includeLocal,
+          });
           st.agent_id = agent.id;
-          send({ type: "agent_assigned", subtask_id: st.id, agent_id: agent.id });
+          st.runtime = runtimeOf(agent);
+          send({
+            type: "agent_assigned",
+            subtask_id: st.id,
+            agent_id: agent.id,
+            runtime: st.runtime,
+          });
         }
 
         await Promise.all(
@@ -137,6 +149,7 @@ export async function POST(req: Request) {
                 st.model,
                 result.actual_tokens,
                 agent.quality,
+                st.runtime,
               );
               st.output = result.output;
               st.status = "done";
