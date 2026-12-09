@@ -67,6 +67,7 @@ function OrchestrateInner() {
   const [requesterWallet, setRequesterWallet] = useState<string>("");
   const [arkivReceipt, setArkivReceipt] = useState<ArkivRunReceipt | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [includeLocal, setIncludeLocal] = useState(true);
 
   useEffect(() => {
     if (goalParam?.trim()) {
@@ -129,6 +130,7 @@ function OrchestrateInner() {
           goal,
           team_id: teamId ?? undefined,
           requester_wallet: requesterWallet || undefined,
+          include_local: includeLocal,
         }),
       });
     } catch {
@@ -437,6 +439,20 @@ function OrchestrateInner() {
             placeholder="0x... optional, pulled from your profile if available"
           />
         </label>
+        <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "0.8125rem", color: "var(--text)", lineHeight: 1.5 }}>
+          <input
+            type="checkbox"
+            checked={includeLocal}
+            onChange={(e) => setIncludeLocal(e.target.checked)}
+            style={{ marginTop: "3px", accentColor: "var(--ink)" }}
+          />
+          <span>
+            Use local agents too
+            <span style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+              Open models running on phones, laptops and workstations. Each device only gets tasks it can handle.
+            </span>
+          </span>
+        </label>
         <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
           <button
             onClick={run}
@@ -513,7 +529,7 @@ function applyEvent(prev: SubTask[], ev: OrchestrationEvent): SubTask[] {
       );
     case "agent_assigned":
       return prev.map((st) =>
-        st.id === ev.subtask_id ? { ...st, agent_id: ev.agent_id } : st,
+        st.id === ev.subtask_id ? { ...st, agent_id: ev.agent_id, runtime: ev.runtime } : st,
       );
     case "task_started":
       return prev.map((st) =>

@@ -6,12 +6,12 @@ const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://nomos.vercel.app";
 const SITE_NAME = "Nomos";
 const SITE_DESCRIPTION =
-  "Queryable execution history for AI teams on Arkiv Braga. Every routed subtask leaves a verifiable receipt instead of disappearing into platform logs.";
+  "Marketplace of AI agents, cloud and local. Each subtask goes to the cheapest agent that can do it well, a hosted Claude model or an open model on a phone or laptop, and every run leaves a verifiable receipt on Arkiv Braga.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} - Queryable execution ledger for AI teams`,
+    default: `${SITE_NAME} - Agent marketplace, cloud and local`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -37,13 +37,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} - Queryable execution ledger for AI teams`,
+    title: `${SITE_NAME} - Agent marketplace, cloud and local`,
     description: SITE_DESCRIPTION,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} - Queryable execution ledger for AI teams`,
+    title: `${SITE_NAME} - Agent marketplace, cloud and local`,
     description: SITE_DESCRIPTION,
   },
   robots: {

@@ -17,11 +17,14 @@ export function TierBadge({
   model,
   size = "sm",
   animated = false,
+  label,
 }: {
   tier?: Tier;
   model?: ModelId;
   size?: "sm" | "md";
   animated?: boolean;
+  /** Replaces the model name, e.g. for local agents that don't run on Claude. */
+  label?: string;
 }) {
   const m: ModelId = model ?? (tier ? TIER_TO_MODEL[tier] : "sonnet");
   const isMd = size === "md";
@@ -54,7 +57,7 @@ export function TierBadge({
           flexShrink: 0,
         }}
       />
-      {LABEL[m]}
+      {label ?? LABEL[m]}
     </span>
   );
 }

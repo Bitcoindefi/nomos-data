@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/",            label: "Ledger"       },
   { href: "/orchestrate", label: "Run job"      },
   { href: "/register",    label: "Specialists"  },
+  { href: "/devices",     label: "Devices"      },
   { href: "/inbox",       label: "Inbox"        },
   { href: "/assets",      label: "Assets"       },
 ];

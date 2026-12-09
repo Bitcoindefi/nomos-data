@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Agent } from "@/lib/types";
 import { TierBadge } from "./TierBadge";
+import { isLocal, localLabel } from "@/lib/local";
 
 const TIER_COLOR: Record<string, string> = {
   simple:   "var(--tier-haiku)",
@@ -66,7 +67,19 @@ export function AgentCard({ agent }: { agent: Agent }) {
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "5px", flexShrink: 0 }}>
-            <TierBadge tier={agent.default_tier} />
+            <TierBadge tier={agent.default_tier} label={isLocal(agent) ? agent.default_tier : undefined} />
+            <span
+              className="pill-neo"
+              title={isLocal(agent) ? `Runs ${localLabel(agent)}` : "Runs on a hosted Claude model"}
+              style={{
+                fontSize: "0.5625rem",
+                padding: "2px 8px",
+                letterSpacing: "0.14em",
+                background: isLocal(agent) ? "var(--terere-soft, var(--cream-2))" : "var(--blue-soft, var(--cream-2))",
+              }}
+            >
+              {isLocal(agent) ? `Local · ${agent.device_class ?? "laptop"}` : "Cloud"}
+            </span>
             <span
               className="pill-neo"
               style={{

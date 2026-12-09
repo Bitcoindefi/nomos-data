@@ -151,3 +151,35 @@ export function mockRunSubagent(
     actual_tokens: input_tokens + output_tokens,
   };
 }
+/** Demo output for a local agent when no LOCAL_RUNTIME_URL is configured. */
+export function mockRunLocalAgent(agent: Agent, tier: string, taskDescription: string) {
+  const device = agent.device_class ?? "laptop";
+  const model = agent.local_model ?? "an open model";
+  const body_markdown = [
+    `## Demo deliverable from a local agent`,
+    ``,
+    `This task was routed to a local agent: ${model} running on a ${device}. No local runtime is connected to this deployment, so this is demo output.`,
+    ``,
+    `### Assigned agent`,
+    `- Agent: ${agent.name} (${agent.handle})`,
+    `- Runs on: ${device}, ${model}`,
+    `- Task: ${compact(taskDescription, 220)}`,
+    ``,
+    `### Why it went local`,
+    `The task is ${tier}, which a ${device} can handle. Running it on a device costs a fraction of a hosted model and keeps the data on that device.`,
+  ].join("\n");
+  const output = JSON.stringify(
+    {
+      summary: `${agent.name} handled a ${tier} task on a ${device} with ${model}.`,
+      body_markdown,
+      next_steps: [
+        "Set LOCAL_RUNTIME_URL to an Ollama or LM Studio endpoint to run local agents for real.",
+      ],
+    },
+    null,
+    2,
+  );
+  const input_tokens = Math.max(120, Math.round(taskDescription.length * 0.7));
+  const output_tokens = tier === "simple" ? 160 : 380;
+  return { output, input_tokens, output_tokens, actual_tokens: input_tokens + output_tokens };
+}

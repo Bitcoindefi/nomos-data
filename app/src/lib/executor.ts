@@ -9,7 +9,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getAnthropic } from "./anthropic";
 import { LLM_MOCK_MODE, MODEL_IDS } from "./config";
-import { mockRunSubagent } from "./mock-llm";
+import { mockRunLocalAgent, mockRunSubagent } from "./mock-llm";
+import { isLocal } from "./local";
 import type { Agent, ModelId } from "./types";
 
 function buildSubagentSystem(agent: Agent, tier: string): string {
@@ -53,6 +54,9 @@ export async function runSubagent(
   tier: string,
   taskDescription: string,
 ): Promise<ExecutionResult> {
+  if (isLocal(agent)) {
+    return runLocalAgent(agent, tier, taskDescription);
+  }
   if (LLM_MOCK_MODE) {
     return mockRunSubagent(agent, model, tier, taskDescription);
   }
@@ -76,4 +80,51 @@ export async function runSubagent(
     output_tokens,
     actual_tokens: input_tokens + output_tokens,
   };
+}
+
+/**
+ * Runs a local agent through an OpenAI-compatible endpoint, which is what
+ * Ollama, LM Studio and llama.cpp all expose. `LOCAL_RUNTIME_URL` points at
+ * the device or device pool, e.g. http://192.168.0.20:11434/v1. Each agent's
+ * `local_model` maps to a model tag through `LOCAL_MODEL_TAGS`
+ * (`Llama 3.2 1B=llama3.2:1b,...`); without a mapping the name is sent as is.
+ * With no endpoint configured the run uses the deterministic demo output.
+ */
+async function runLocalAgent(
+  agent: Agent,
+  tier: string,
+  taskDescription: string,
+): Promise<ExecutionResult> {
+  const base = process.env.LOCAL_RUNTIME_URL?.replace(/\/+$/, "");
+  if (!base) return mockRunLocalAgent(agent, tier, taskDescription);
+  const tags = Object.fromEntries(
+    (process.env.LOCAL_MODEL_TAGS ?? "")
+      .split(",")
+      .map((pair) => pair.split("=").map((x) => x.trim()))
+      .filter((pair) => pair.length === 2 && pair[0] && pair[1]),
+  );
+  const modelName = agent.local_model ?? "llama3.2:1b";
+  const res = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      model: tags[modelName] ?? modelName,
+      max_tokens: 1024,
+      messages: [
+        { role: "system", content: buildSubagentSystem(agent, tier) },
+        { role: "user", content: taskDescription },
+      ],
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!res.ok) throw new Error(`local runtime answered ${res.status}`);
+  const data = (await res.json()) as {
+    choices?: { message?: { content?: string } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  const output = data.choices?.[0]?.message?.content?.trim() ?? "";
+  if (!output) throw new Error("local runtime returned no output");
+  const input_tokens = data.usage?.prompt_tokens ?? 0;
+  const output_tokens = data.usage?.completion_tokens ?? Math.ceil(output.length / 4);
+  return { output, input_tokens, output_tokens, actual_tokens: input_tokens + output_tokens };
 }

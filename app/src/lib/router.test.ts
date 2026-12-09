@@ -72,4 +72,22 @@ describe("router", () => {
   it("throws when no agents are available", () => {
     expect(() => selectAgent([], "simple")).toThrow("no agents available");
   });
+
+  it("never sends a complex task to a phone agent", () => {
+    const phone = makeAgent({ id: "phone", runtime: "local", device_class: "phone", default_tier: "complex", quality: 1 });
+    const cloud = makeAgent({ id: "cloud", default_tier: "simple", quality: 0.1 });
+    expect(selectAgent([phone, cloud], "complex").id).toBe("cloud");
+  });
+
+  it("prefers an eligible local agent over an equal cloud agent", () => {
+    const laptop = makeAgent({ id: "laptop", runtime: "local", device_class: "laptop" });
+    const cloud = makeAgent({ id: "cloud" });
+    expect(selectAgent([cloud, laptop], "moderate").id).toBe("laptop");
+  });
+
+  it("skips local agents when includeLocal is false", () => {
+    const laptop = makeAgent({ id: "laptop", runtime: "local", device_class: "laptop" });
+    const cloud = makeAgent({ id: "cloud" });
+    expect(selectAgent([cloud, laptop], "moderate", undefined, { includeLocal: false }).id).toBe("cloud");
+  });
 });

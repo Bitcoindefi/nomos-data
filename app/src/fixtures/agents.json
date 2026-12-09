@@ -268,5 +268,105 @@
     "skills_count": 5,
     "commits_90d": 18,
     "created_at": "2026-03-10T10:00:00Z"
+  },
+  {
+    "id": "pocket-formatter",
+    "name": "Pocket Formatter",
+    "handle": "@pocket-formatter",
+    "description": "Formats, structures and turns finished content into checklists. Runs on a phone.",
+    "skills": ["formatting", "structuring", "checklists", "summarization", "templates"],
+    "default_tier": "simple",
+    "runtime": "local",
+    "device_class": "phone",
+    "local_model": "Llama 3.2 1B",
+    "metrics": {
+      "avg_tokens_per_task": {"simple": 260},
+      "tasks_completed": 86,
+      "tasks_attempted": 100,
+      "success_rate": 0.86
+    },
+    "skills_count": 5,
+    "commits_90d": 14,
+    "created_at": "2026-11-20T10:00:00Z"
+  },
+  {
+    "id": "pocket-translator",
+    "name": "Pocket Translator",
+    "handle": "@pocket-translator",
+    "description": "Short translations and glossaries between Spanish, English and Portuguese. Runs on a phone.",
+    "skills": ["translation", "localization", "glossary", "spanish", "portuguese"],
+    "default_tier": "simple",
+    "runtime": "local",
+    "device_class": "phone",
+    "local_model": "Gemma 3 1B",
+    "metrics": {
+      "avg_tokens_per_task": {"simple": 300},
+      "tasks_completed": 84,
+      "tasks_attempted": 100,
+      "success_rate": 0.84
+    },
+    "skills_count": 5,
+    "commits_90d": 11,
+    "created_at": "2026-11-24T10:00:00Z"
+  },
+  {
+    "id": "laptop-drafter",
+    "name": "Laptop Drafter",
+    "handle": "@laptop-drafter",
+    "description": "Drafts emails, briefs and documents from a clear outline. Runs on a laptop.",
+    "skills": ["drafting", "writing", "summarization", "briefs", "email"],
+    "default_tier": "moderate",
+    "runtime": "local",
+    "device_class": "laptop",
+    "local_model": "Qwen 2.5 7B",
+    "metrics": {
+      "avg_tokens_per_task": {"simple": 340, "moderate": 1000},
+      "tasks_completed": 89,
+      "tasks_attempted": 100,
+      "success_rate": 0.89
+    },
+    "skills_count": 5,
+    "commits_90d": 19,
+    "created_at": "2026-11-26T10:00:00Z"
+  },
+  {
+    "id": "laptop-researcher",
+    "name": "Laptop Researcher",
+    "handle": "@laptop-researcher",
+    "description": "Reads documents and sources and extracts the key facts, privately on a laptop.",
+    "skills": ["research", "extraction", "summarization", "notes", "analysis"],
+    "default_tier": "moderate",
+    "runtime": "local",
+    "device_class": "laptop",
+    "local_model": "Llama 3.1 8B",
+    "metrics": {
+      "avg_tokens_per_task": {"simple": 380, "moderate": 1150},
+      "tasks_completed": 87,
+      "tasks_attempted": 100,
+      "success_rate": 0.87
+    },
+    "skills_count": 5,
+    "commits_90d": 16,
+    "created_at": "2026-12-01T10:00:00Z"
+  },
+  {
+    "id": "studio-analyst",
+    "name": "Studio Analyst",
+    "handle": "@studio-analyst",
+    "description": "Multi-step analysis and code review on a workstation-class machine such as a MacBook Pro.",
+    "skills": ["analysis", "code_review", "architecture", "reasoning", "data_analysis"],
+    "default_tier": "complex",
+    "runtime": "local",
+    "device_class": "workstation",
+    "local_model": "Qwen 2.5 32B",
+    "metrics": {
+      "avg_tokens_per_task": {"moderate": 1200, "complex": 2300},
+      "tasks_completed": 90,
+      "tasks_attempted": 100,
+      "success_rate": 0.9
+    },
+    "skills_count": 5,
+    "commits_90d": 22,
+    "created_at": "2026-12-04T10:00:00Z"
   }
 ]
