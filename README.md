@@ -8,7 +8,7 @@ Instead of leaving agent runs trapped inside app logs, Nomos stores each run as 
 
 ## Links
 
-- Live demo: https://nomosdata.vercel.app
+- Live demo: https://nomos-data.vercel.app
 - GitHub: https://github.com/leocagli/nomos-data
 - App README: [app/README.md](app/README.md)
 
@@ -34,9 +34,9 @@ Team detail and team-first execution entry:
 
 Suggested click path for the live demo:
 
-- Landing page: https://nomosdata.vercel.app
-- Team page: https://nomosdata.vercel.app/teams/content-engine
-- Orchestrate flow: https://nomosdata.vercel.app/orchestrate
+- Landing page: https://nomos-data.vercel.app
+- Team page: https://nomos-data.vercel.app/teams/content-engine
+- Orchestrate flow: https://nomos-data.vercel.app/orchestrate
 
 The strongest walkthrough is homepage -> team page -> orchestrate -> Arkiv receipt/query proof.
 
@@ -194,12 +194,12 @@ For local Arkiv proof flows, configure at least:
 
 ## Deploy
 
-Production is live at https://nomosdata.vercel.app.
+Production is live at https://nomos-data.vercel.app.
 
 Minimum production env set:
 
 - `ARKIV_PRIVATE_KEY`
-- `NEXT_PUBLIC_SITE_URL=https://nomosdata.vercel.app`
+- `NEXT_PUBLIC_SITE_URL=https://nomos-data.vercel.app`
 - `NEXT_PUBLIC_ETH_PRICE_USD`
 - `ANTHROPIC_API_KEY` for live model execution, or `MOCK_MODE=1` for controlled demo mode
 
@@ -211,7 +211,7 @@ You can validate the deployed app with:
 
 ```bash
 cd app
-npm run smoke:deploy -- --url https://nomosdata.vercel.app
+npm run smoke:deploy -- --url https://nomos-data.vercel.app
 ```
 
 That checks:
@@ -242,7 +242,7 @@ The strongest live demo path is:
 | --- | --- |
 | Builder | Leo Cagli (@leocagli) |
 | Public repo | https://github.com/leocagli/nomos-data |
-| Working demo | https://nomosdata.vercel.app |
+| Working demo | https://nomos-data.vercel.app |
 | Arkiv network | Braga testnet |
 | Demo writer wallet / submission wallet | `0x670E8E7b3545b4b0bDFF99A5DcdbAfB1bcFC700f` |
 
